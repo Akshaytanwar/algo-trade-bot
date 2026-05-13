@@ -1,12 +1,12 @@
-# 🤖 CoinDCX AI Trading Suite
+# 🤖 AlgoTradeBot — AI Crypto Trading Suite
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=flat&logo=flask)](https://flask.palletsprojects.com)
-[![Exchange](https://img.shields.io/badge/Exchange-CoinDCX-blue?style=flat)](https://coindcx.com)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Production%20Ready-brightgreen?style=flat)]()
+[![Mode](https://img.shields.io/badge/Trading-Paper%20%7C%20Live-gold?style=flat)](.env.example)
 
-> **A complete, production-grade AI-powered cryptocurrency trading system** built on the CoinDCX exchange. Three modular components — from a terminal scanner to a fully autonomous trading engine — sharing the same multi-timeframe signal intelligence.
+> **A complete, production-grade AI-powered cryptocurrency trading system.** Three modular components — from a terminal scanner to a fully autonomous trading engine — sharing the same multi-timeframe signal intelligence.
 
 ---
 
@@ -27,9 +27,9 @@ This repository contains **three independent but architecturally related** tradi
 All three components share the same core signal intelligence:
 
 ```
-Market Data (CoinDCX REST API)
-         │
-         ▼
+Market Data (Crypto Exchange REST API)
+              │
+              ▼
 ┌─────────────────────────────────────────────┐
 │           Signal Scoring Engine (0–100)      │
 │  RSI-14 healthy (40–65)          → +20 pts   │
@@ -56,19 +56,17 @@ Market Data (CoinDCX REST API)
 ## 📁 Repository Structure
 
 ```
-trade_bot/
+algo-trade-bot/
 ├── trading_bot/          # v1 — Terminal scanner (CLI, ASCII charts, JSON history)
 ├── coindcx_bot/          # v2 — Web scanner (Flask dashboard, no auto-trade)
 ├── coindcx_autobot/      # v3 — Full autonomous bot (buy/sell/monitor automatically)
-├── .gitignore            # Covers all 3 projects
-└── README.md             # This file
+├── .gitignore
+└── README.md
 ```
 
 ---
 
 ## 🚀 Quick Start
-
-Choose the component that fits your use case:
 
 ### v1 — Terminal Scanner
 ```bash
@@ -81,16 +79,15 @@ python main.py
 ```bash
 cd coindcx_bot
 pip install -r requirements.txt
-# Add API key to .env (optional — scanner works without it)
 python main.py
 # Open http://localhost:5000
 ```
 
-### v3 — Autonomous Trading Bot ⭐ (Recommended)
+### v3 — Autonomous Trading Bot ⭐ Recommended
 ```bash
 cd coindcx_autobot
 pip install -r requirements.txt
-cp .env.example .env       # Add your CoinDCX API keys
+cp .env.example .env       # Add your exchange API keys
 python -X utf8 main.py
 # Open http://localhost:5000
 ```
@@ -107,14 +104,14 @@ python -X utf8 main.py
 | Flask 3.x | v2, v3 | Web server + REST API |
 | NumPy + Pandas | All | Candle data processing + indicators |
 | `ta` library | All | RSI, MACD, EMA, Bollinger Bands |
-| Requests | All | CoinDCX REST API integration |
+| Requests | All | Exchange REST API integration |
 | python-dotenv | All | Secure `.env` config |
 | Chart.js | v2, v3 | Browser P&L / signal charts |
 | Vanilla JS | v2, v3 | Real-time dashboard polling |
 | colorama | v1 | Terminal color output |
 | plotext | v1 | ASCII price charts in terminal |
 | schedule | v1 | Recurring scan intervals |
-| HMAC-SHA256 | v3 | CoinDCX private API authentication |
+| HMAC-SHA256 | v3 | Private API authentication |
 | Python threading | v2, v3 | Background scan + price update threads |
 | JSON persistence | v1, v3 | Signal history + portfolio storage |
 
@@ -145,7 +142,7 @@ python -X utf8 main.py
 
 ## 🔐 Security
 
-- CoinDCX API keys stored in `.env` only — **never in source code**
+- API keys stored in `.env` only — **never in source code**
 - `.env` is in `.gitignore` — never pushed to GitHub
 - No withdrawal permissions required
 - v3 defaults to paper trading — **zero real orders until explicitly enabled**

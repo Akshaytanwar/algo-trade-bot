@@ -1,12 +1,12 @@
-# 🖥️ Trading Bot — Terminal Signal Scanner
+# 🖥️ AlgoTradeBot CLI — Terminal Signal Scanner
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![CLI](https://img.shields.io/badge/Interface-Terminal-333333?style=flat&logo=windowsterminal)](https://python.org)
-[![Exchange](https://img.shields.io/badge/Exchange-CoinDCX-blue?style=flat)](https://coindcx.com)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
-> **A lightweight, terminal-based cryptocurrency signal scanner** with colorized output, ASCII price charts, and persistent trade outcome tracking. Scans CoinDCX markets every 5 minutes, scores setups using multi-timeframe technical analysis, and tracks whether your signals hit TP or SL — all in your terminal.
+> **A lightweight, terminal-based cryptocurrency signal scanner** with colorized output, ASCII price charts, and persistent trade outcome tracking. Scans markets every 5 minutes, scores setups using multi-timeframe technical analysis, and tracks whether signals hit TP or SL — all in your terminal.
 
-Part of the [CoinDCX AI Trading Suite](../README.md) · **v1 of 3**
+Part of the [AlgoTradeBot Suite](../README.md) · **v1 of 3 — Terminal Scanner**
 
 ---
 
@@ -18,9 +18,8 @@ Part of the [CoinDCX AI Trading Suite](../README.md) · **v1 of 3**
 - **Outcome Tracking** — detects real SL / TP1 / TP2 / TP3 hits automatically
 - **AI Signal Scoring** — same 0–100 score system as the full suite
 - **Multi-Timeframe Analysis** — 5m / 15m / 1h confluence analysis
-- **Scheduled Scans** — automatic re-scan every 5 minutes via `schedule`
-- **Sell Flag Detection** — warns when RSI overbought, volume divergence, MACD flipping
-- **Zero Web Server** — pure Python, no Flask needed
+- **Sell Flag Detection** — warns on RSI overbought, volume divergence, MACD flip
+- **Zero Dependencies on Flask** — pure Python, no web server needed
 
 ---
 
@@ -29,7 +28,7 @@ Part of the [CoinDCX AI Trading Suite](../README.md) · **v1 of 3**
 | Library | Purpose |
 |---------|---------|
 | Python 3.11+ | Core language |
-| requests | CoinDCX REST API |
+| requests | Exchange REST API |
 | NumPy + Pandas | Candle data processing |
 | `ta` | Technical indicators |
 | colorama | Terminal color output |
@@ -44,10 +43,10 @@ Part of the [CoinDCX AI Trading Suite](../README.md) · **v1 of 3**
 ```
 trading_bot/
 ├── main.py              # Entry point, scan loop, outcome tracking
-├── scanner.py           # 2-phase CoinDCX market scanner
+├── scanner.py           # 2-phase market scanner
 ├── signals.py           # Scoring engine, classification, sell flags
 ├── calculator.py        # Entry / SL / TP levels, position sizing
-├── indicators.py        # Pure pandas/numpy: RSI, EMA, MACD, BB
+├── indicators.py        # RSI, EMA, MACD, Bollinger Bands (pure numpy/pandas)
 ├── display.py           # Terminal rendering, color output, ASCII charts
 ├── config.py            # All parameters
 ├── signal_history.json  # Auto-created — persisted signal history
@@ -60,28 +59,27 @@ trading_bot/
 ## 🚀 Quick Start
 
 ```bash
-# 1. Install dependencies
 pip install -r requirements.txt
-
-# 2. Run
 python main.py
 # Windows: double-click run.bat
 ```
 
-No API key required for scanning. The bot reads public market data only.
+No API key required. Uses public market data endpoints only.
 
 ---
 
 ## 🔍 Signal Tracking
 
-The bot tracks every signal it generates in `signal_history.json`:
+Every signal is saved to `signal_history.json` and checked on each scan:
 
 ```json
 {
   "coin": "BTCUSDT",
   "entry_price": 42000,
   "stop_loss": 41000,
-  "tp1": 43500, "tp2": 44500, "tp3": 46000,
+  "tp1": 43500,
+  "tp2": 44500,
+  "tp3": 46000,
   "score": 75,
   "confidence": 82.0,
   "outcome": "TP2",
@@ -90,10 +88,7 @@ The bot tracks every signal it generates in `signal_history.json`:
 }
 ```
 
-On each scan cycle, the bot checks live prices against open signal targets:
-- Price drops to SL → marks `outcome: "SL"`
-- Price hits TP1/TP2/TP3 → marks `outcome: "TP1/TP2/TP3"`
-- Still open → `outcome: null`
+Outcome auto-detected each scan: `SL` / `TP1` / `TP2` / `TP3` / `null` (still open)
 
 ---
 
@@ -101,15 +96,14 @@ On each scan cycle, the bot checks live prices against open signal targets:
 
 ```
 ╔══════════════════════════════════════════════════════╗
-║  CoinDCX Signal Scanner  │  Last scan: 14:32:05      ║
+║  AlgoTradeBot CLI  │  Last scan: 14:32:05            ║
 ║  Signals: 12  │  Strong: 3  │  Next scan: 4:55       ║
 ╚══════════════════════════════════════════════════════╝
 
-  #  COIN        SCORE   LABEL        CHANGE   RSI   CONF
-  1  RENDERINR    82    [STRONG BUY]  +12.4%   54   91.0%
-  2  TIAINR       75    [BUY]          +8.8%   50   83.5%
-  3  INJINR       68    [BUY]          +6.1%   58   74.2%
-  ...
+  #  COIN      SCORE  LABEL        CHANGE   RSI   CONF
+  1  RENDERX    82   [STRONG BUY]  +12.4%   54   91.0%
+  2  TIAX       75   [BUY]          +8.8%   50   83.5%
+  3  INJX       68   [BUY]          +6.1%   58   74.2%
 ```
 
 ---
@@ -120,16 +114,22 @@ Key settings in `config.py`:
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `SCAN_INTERVAL_MIN` | 5 | Minutes between scans |
-| `MIN_VOLUME_USDT` | 500,000 | Minimum 24h volume |
-| `MIN_CHANGE_PCT` | 3.0 | Minimum 24h momentum |
-| `INVESTMENT_AMOUNT` | 1000 | INR/USDT per trade (for sizing calc) |
-| `TP1_MULT` | 1.5× | TP1 risk multiplier |
-| `TP2_MULT` | 2.5× | TP2 risk multiplier |
-| `TP3_MULT` | 4.0× | TP3 risk multiplier |
+| `SCAN_INTERVAL_MIN` | `5` | Minutes between scans |
+| `MIN_VOLUME` | `500,000` | Minimum 24h volume |
+| `MIN_CHANGE_PCT` | `3.0` | Minimum 24h momentum |
+| `INVESTMENT_AMOUNT` | `1000` | Capital per trade (for sizing calc) |
+| `TP1_MULT` | `1.5×` | TP1 risk multiplier |
+| `TP2_MULT` | `2.5×` | TP2 risk multiplier |
+| `TP3_MULT` | `4.0×` | TP3 risk multiplier |
 
 ---
 
 ## ⚠️ Disclaimer
 
 Terminal signal scanner — no orders placed. For educational purposes only.
+
+---
+
+## 📄 License
+
+[MIT License](../LICENSE)
