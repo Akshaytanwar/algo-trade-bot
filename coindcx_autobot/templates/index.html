@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CoinDCX AutoBot</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- ── TOP HEADER ─────────────────────────────────────────────────────────── -->
+<div class="header">
+  <div class="header-left">
+    <span class="logo">🤖</span>
+    <span class="logo-text">CoinDCX AutoBot</span>
+    <span id="bot-status" class="status-badge active">🟢 ACTIVE</span>
+    <span id="paper-badge" class="paper-badge hidden">📄 PAPER</span>
+  </div>
+  <div class="header-center">
+    <span>Capital: <b id="h-capital">₹0</b></span>
+    <span class="sep">|</span>
+    <span>Today: <b id="h-today" class="pnl-pos">+₹0</b></span>
+    <span class="sep">|</span>
+    <span>Open: <b id="h-open">0/3</b></span>
+    <span class="sep">|</span>
+    <span id="h-scan-info" class="dim">Scan: —</span>
+  </div>
+  <div class="header-right">
+    <span class="live-dot">● LIVE</span>
+    <button onclick="forceRefresh()" class="btn-blue">🔍 Scan Now</button>
+    <button onclick="pauseResume()" id="pause-btn" class="btn-yellow">⏸ Pause</button>
+    <button onclick="emergencyStop()" class="btn-red">🛑 Stop All</button>
+  </div>
+</div>
+
+<!-- ── ALERT BANNER ────────────────────────────────────────────────────────── -->
+<div id="alert-banner" class="alert-banner hidden"></div>
+
+<!-- ── MAIN LAYOUT ─────────────────────────────────────────────────────────── -->
+<div class="layout">
+
+  <!-- ═══════════════════════════ LEFT SIDEBAR ═══════════════════════════════ -->
+  <div class="sidebar" id="sidebar">
+    <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()">◀</button>
+
+    <!-- Sidebar tabs -->
+    <div class="sidebar-tabs">
+      <div class="sidebar-tab active" data-tab="bot-data"     onclick="showTab('bot-data')">🤖 Bot</div>
+      <div class="sidebar-tab"        data-tab="signals-tab"  onclick="showTab('signals-tab')">📊 Signals</div>
+      <div class="sidebar-tab"        data-tab="settings-tab" onclick="showTab('settings-tab')">⚙️ Settings</div>
+    </div>
+
+    <!-- ── TAB 1: BOT DATA ─────────────────────────────────────────────────── -->
+    <div id="bot-data" class="tab-content active">
+
+      <!-- Account panel -->
+      <div class="account-panel">
+        <div class="account-status">
+          <span id="acc-dot" class="acc-dot-green"></span>
+          <span>💼 My Account</span>
+          <span id="acc-paper-badge" class="paper-badge hidden">📄 PAPER</span>
+        </div>
+        <div id="balance-list" class="balance-list">
+          <div class="balance-loading">Loading balances…</div>
+        </div>
+        <div class="acc-risk-row">
+          <span class="acc-risk-label">Max Loss / Trade</span>
+          <span id="acc-trade-size" class="acc-risk-val">—</span>
+        </div>
+        <div class="acc-risk-row">
+          <span class="acc-risk-label">Daily Stop</span>
+          <span id="acc-daily-stop" class="acc-risk-val">—</span>
+        </div>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="section-title">📟 Live Activity</div>
+      <div id="activity-feed" class="activity-feed"></div>
+
+      <!-- Open trades sidebar -->
+      <div class="section-title">📂 Open Trades</div>
+      <div id="open-trades-sidebar">
+        <div class="empty-msg">No open trades</div>
+      </div>
+
+      <!-- Bot status card -->
+      <div class="bot-status-card">
+        <div class="bsc-title">🛡️ Risk Guard</div>
+        <div class="bsc-row">
+          <span>Mode</span>
+          <span id="bs-mode" class="pnl-pos">ACTIVE</span>
+        </div>
+        <div class="bsc-row">
+          <span>Daily Loss</span>
+          <span id="bs-loss">₹0 / ₹1000</span>
+        </div>
+        <div class="progress-bar-outer">
+          <div id="bs-loss-bar" class="progress-bar-fill" style="width:0%"></div>
+        </div>
+        <div class="bsc-row">
+          <span>Next Scan</span>
+          <span id="bs-scan" class="dim">—</span>
+        </div>
+        <div class="bsc-row">
+          <span>Scans Done</span>
+          <span id="bs-scans">0</span>
+        </div>
+      </div>
+
+      <!-- Analytics -->
+      <div class="section-title">📊 Performance</div>
+      <div class="period-tabs">
+        <button class="period-btn active" onclick="loadAnalytics('1d',this)">1D</button>
+        <button class="period-btn"        onclick="loadAnalytics('1w',this)">1W</button>
+        <button class="period-btn"        onclick="loadAnalytics('1m',this)">1M</button>
+        <button class="period-btn"        onclick="loadAnalytics('1y',this)">1Y</button>
+        <button class="period-btn"        onclick="loadAnalytics('all',this)">ALL</button>
+      </div>
+      <div id="analytics-cards" class="analytics-grid"></div>
+      <div class="chart-container-sm">
+        <canvas id="pnl-chart"></canvas>
+      </div>
+
+      <!-- Trade history -->
+      <div class="section-title">
+        📜 Trade History
+        <div class="mini-filters">
+          <button class="micro-btn active" onclick="filterTrades('all',this)">All</button>
+          <button class="micro-btn"        onclick="filterTrades('wins',this)">Wins</button>
+          <button class="micro-btn"        onclick="filterTrades('losses',this)">Losses</button>
+        </div>
+      </div>
+      <div id="trade-history-list"></div>
+
+    </div><!-- end bot-data tab -->
+
+    <!-- ── TAB 2: SIGNALS ──────────────────────────────────────────────────── -->
+    <div id="signals-tab" class="tab-content">
+      <div id="sidebar-signals">
+        <div class="empty-msg">Run a scan to see signals</div>
+      </div>
+    </div>
+
+    <!-- ── TAB 3: SETTINGS ─────────────────────────────────────────────────── -->
+    <div id="settings-tab" class="tab-content">
+      <div class="settings-wrap">
+        <!-- Detected balance (read-only) -->
+        <div class="detected-balance-card">
+          <div class="det-label">Detected Balance</div>
+          <div id="det-balance" class="det-value">—</div>
+          <div id="det-computed" class="det-computed"></div>
+        </div>
+        <div class="setting-group">
+          <label>Risk Per Trade (% of balance)</label>
+          <select id="s-risk-pct">
+            <option value="2">2% — Very Safe</option>
+            <option value="3">3% — Conservative</option>
+            <option value="5" selected>5% — Balanced</option>
+            <option value="8">8% — Moderate</option>
+            <option value="10">10% — Aggressive</option>
+            <option value="15">15% — Very Aggressive</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Daily Loss Limit (% of balance)</label>
+          <select id="s-daily-pct">
+            <option value="10">10%</option>
+            <option value="15" selected>15%</option>
+            <option value="20">20%</option>
+            <option value="25">25%</option>
+            <option value="30">30%</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Max Open Trades</label>
+          <select id="s-max-trades">
+            <option>1</option><option>2</option>
+            <option selected>3</option><option>4</option><option>5</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Min Confidence: <span id="s-conf-val">72%</span></label>
+          <input type="range" id="s-conf" min="60" max="95" value="72"
+                 oninput="document.getElementById('s-conf-val').textContent=this.value+'%'"/>
+        </div>
+        <button onclick="saveSettings()" class="btn-green full-width">💾 Save Settings</button>
+        <div id="settings-msg" class="settings-msg hidden"></div>
+      </div>
+    </div>
+
+  </div><!-- end sidebar -->
+
+  <!-- ═══════════════════════════ MAIN CONTENT ═══════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">SCANNED</div>
+        <div class="stat-val" id="m-scanned">—</div>
+      </div>
+      <div class="stat-card green-card">
+        <div class="stat-label">BUY SIGNALS</div>
+        <div class="stat-val green" id="m-signals">—</div>
+      </div>
+      <div class="stat-card gold-card">
+        <div class="stat-label">STRONG ⭐</div>
+        <div class="stat-val yellow" id="m-strong">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TODAY P&L</div>
+        <div class="stat-val" id="m-pnl">₹0</div>
+      </div>
+    </div>
+
+    <!-- Open trades table -->
+    <div class="card">
+      <div class="card-title">
+        📂 Open Trades (Live)
+        <span id="open-count-badge" class="count-badge">0</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>COIN</th><th>ENTRY</th><th>NOW</th>
+              <th>P&L</th><th>STOP LOSS</th><th>TP1</th>
+              <th>PROGRESS</th><th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="open-tbody">
+            <tr><td colspan="8" class="empty-td">No open trades</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Signal scanner table -->
+    <div class="card">
+      <div class="card-title">
+        🔍 Signal Scanner
+        <span id="signal-count-badge" class="count-badge">0</span>
+      </div>
+      <div class="filter-row">
+        <button class="filter-btn active" data-sf="all"    onclick="filterSignals('all',this)">All</button>
+        <button class="filter-btn"        data-sf="strong" onclick="filterSignals('strong',this)">Strong Buy</button>
+        <button class="filter-btn"        data-sf="buy"    onclick="filterSignals('buy',this)">Buy</button>
+        <button class="filter-btn"        data-sf="watch"  onclick="filterSignals('watch',this)">Watch</button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th><th>COIN</th><th>PRICE</th>
+              <th>24H%</th><th>SIGNAL</th><th>CONF</th>
+              <th>TF AGR</th><th>RSI</th><th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="signal-tbody">
+            <tr><td colspan="9" class="empty-td">Waiting for first scan…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end layout -->
+
+<script src="/static/app.js"></script>
+</body>
+</html>
