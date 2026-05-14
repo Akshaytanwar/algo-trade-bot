@@ -46,6 +46,11 @@ desktop.ini
 # ── Claude Code memory (internal tooling) ────────────────────────────────────
 .claude/
 
+# ── Old folder names (kept locally, excluded from repo) ──────────────────────
+coindcx_autobot/
+coindcx_bot/
+trading_bot/
+
 # ── Jupyter ───────────────────────────────────────────────────────────────────
 .ipynb_checkpoints/
 *.ipynb

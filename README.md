@@ -16,9 +16,9 @@ This repository contains **three independent but architecturally related** tradi
 
 | Component | Type | Description |
 |-----------|------|-------------|
-| [`trading_bot/`](./trading_bot) | 🖥️ CLI Scanner | Terminal-based signal scanner with ASCII charts and trade outcome tracking |
-| [`coindcx_bot/`](./coindcx_bot) | 🌐 Web Scanner | Real-time Flask dashboard for signal discovery — no auto-trading |
-| [`coindcx_autobot/`](./coindcx_autobot) | 🤖 Autonomous Bot | **Full autonomous trading engine** — scans, buys, monitors, and sells automatically |
+| [`cli_scanner/`](./cli_scanner) | 🖥️ CLI Scanner | Terminal-based signal scanner with ASCII charts and trade outcome tracking |
+| [`web_scanner/`](./web_scanner) | 🌐 Web Scanner | Real-time Flask dashboard for signal discovery — no auto-trading |
+| [`autobot/`](./autobot) | 🤖 Autonomous Bot | **Full autonomous trading engine** — scans, buys, monitors, and sells automatically |
 
 ---
 
@@ -57,9 +57,9 @@ Market Data (Crypto Exchange REST API)
 
 ```
 algo-trade-bot/
-├── trading_bot/          # v1 — Terminal scanner (CLI, ASCII charts, JSON history)
-├── coindcx_bot/          # v2 — Web scanner (Flask dashboard, no auto-trade)
-├── coindcx_autobot/      # v3 — Full autonomous bot (buy/sell/monitor automatically)
+├── cli_scanner/          # v1 — Terminal scanner (CLI, ASCII charts, JSON history)
+├── web_scanner/          # v2 — Web scanner (Flask dashboard, no auto-trade)
+├── autobot/              # v3 — Full autonomous bot (buy/sell/monitor automatically)
 ├── .gitignore
 └── README.md
 ```
@@ -70,14 +70,14 @@ algo-trade-bot/
 
 ### v1 — Terminal Scanner
 ```bash
-cd trading_bot
+cd cli_scanner
 pip install -r requirements.txt
 python main.py
 ```
 
 ### v2 — Web Dashboard Scanner
 ```bash
-cd coindcx_bot
+cd web_scanner
 pip install -r requirements.txt
 python main.py
 # Open http://localhost:5000
@@ -85,7 +85,7 @@ python main.py
 
 ### v3 — Autonomous Trading Bot ⭐ Recommended
 ```bash
-cd coindcx_autobot
+cd autobot
 pip install -r requirements.txt
 cp .env.example .env       # Add your exchange API keys
 python -X utf8 main.py
